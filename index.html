@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pizzaria SaaS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Pizzaria SaaS</div>
+    <nav>
+      <a href="login.html?role=cliente">Entrar como Cliente</a>
+      <a href="login.html?role=dono">Entrar como Dono</a>
+    </nav>
+  </header>
+
+  <main class="page-content">
+    <section class="intro">
+      <div>
+        <h1>Uma plataforma completa para sua pizzaria</h1>
+        <p>Cardápio online, painel de pedidos, área de login para clientes e dono da pizzaria.</p>
+        <div class="buttons">
+          <a class="button" href="login.html?role=cliente">Ver cardápio</a>
+          <a class="button button-secondary" href="login.html?role=dono">Entrar como dono</a>
+        </div>
+      </div>
+      <img src="https://images.unsplash.com/photo-1601924582971-8e5d7d9f73b6?auto=format&fit=crop&w=900&q=80" alt="Pizzaria" />
+    </section>
+
+    <section class="section" id="cardapio">
+      <h2>Cardápio em destaque</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Margherita</h3>
+          <p>Mussarela, tomate fresco, manjericão e molho da casa.</p>
+          <span>R$ 39,90</span>
+        </article>
+        <article class="card">
+          <h3>Pepperoni</h3>
+          <p>Fatias de pepperoni crocante, queijo especial e orégano.</p>
+          <span>R$ 45,90</span>
+        </article>
+        <article class="card">
+          <h3>Vegetariana</h3>
+          <p>Abobrinha, berinjela, cebola roxa, pimentões e queijo.</p>
+          <span>R$ 42,90</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section feature-section">
+      <div class="feature">
+        <h3>Login para clientes</h3>
+        <p>Os clientes podem navegar no cardápio, fazer pedidos e ver o histórico.</p>
+      </div>
+      <div class="feature">
+        <h3>Dashboard do dono</h3>
+        <p>O dono visualiza vendas, gerencia o cardápio e acompanha pedidos.</p>
+      </div>
+      <div class="feature">
+        <h3>Gestão de menu</h3>
+        <p>Adicione novos sabores, preços e atualize o cardápio em tempo real.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Protótipo SaaS para pizzaria • criado como projeto de demonstração.</p>
+  </footer>
+</body>
+</html>

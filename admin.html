@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard do Dono - Pizzaria SaaS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Pizzaria SaaS</div>
+    <nav>
+      <button id="logoutButton" class="button button-secondary">Sair</button>
+    </nav>
+  </header>
+
+  <main class="page-content">
+    <section class="section stats-row">
+      <article class="stat-card">
+        <h3>Pedidos</h3>
+        <p id="totalOrders">0</p>
+      </article>
+      <article class="stat-card">
+        <h3>Vendas</h3>
+        <p id="totalRevenue">R$ 0,00</p>
+      </article>
+      <article class="stat-card">
+        <h3>Itens no cardápio</h3>
+        <p id="menuCount">0</p>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h1>Área do dono</h1>
+          <p>Gerencie o cardápio e visualize as vendas em tempo real.</p>
+        </div>
+      </div>
+
+      <p id="pageMessage" class="message"></p>
+      <div class="admin-grid">
+        <div class="admin-panel">
+          <h2>Cardápio atual</h2>
+          <table id="menuTable">
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Descrição</th>
+                <th>Preço</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="admin-panel">
+          <h2>Adicionar novo item</h2>
+          <form id="addItemForm">
+            <label for="itemName">Nome</label>
+            <input id="itemName" type="text" required />
+
+            <label for="itemDescription">Descrição</label>
+            <input id="itemDescription" type="text" required />
+
+            <label for="itemPrice">Preço</label>
+            <input id="itemPrice" type="number" step="0.01" min="0" required />
+
+            <button type="submit" class="button">Adicionar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section small-section">
+      <h2>Pedidos recentes</h2>
+      <div id="recentOrders" class="cart-panel"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

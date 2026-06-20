@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Pizzaria SaaS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Pizzaria SaaS</div>
+    <nav>
+      <a href="index.html">Home</a>
+    </nav>
+  </header>
+
+  <main class="auth-page">
+    <section class="auth-box">
+      <h1 id="pageTitle">Entrar</h1>
+      <p id="pageDescription">Escolha sua área e acesse a plataforma.</p>
+
+      <form id="loginForm">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" placeholder="cliente@exemplo.com" required />
+
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" placeholder="Digite sua senha" required />
+
+        <fieldset class="role-fieldset">
+          <legend>Entrar como</legend>
+          <label><input type="radio" name="role" value="cliente" checked /> Cliente</label>
+          <label><input type="radio" name="role" value="dono" /> Dono</label>
+        </fieldset>
+
+        <button type="submit" class="button">Entrar</button>
+        <p id="loginHint" class="hint">Use cliente@exemplo.com / cliente123 ou dono@pizzaria.com / donopizza.</p>
+        <p id="loginMessage" class="message"></p>
+        <p class="hint">Ainda não tem conta? <a href="register.html">Registre-se com seu e-mail</a>.</p>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
