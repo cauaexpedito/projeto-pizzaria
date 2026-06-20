@@ -345,6 +345,6 @@ app.use('/api', (req, res) => {
 
 app.use(express.static(path.join(__dirname)));
 
-app.listen(port, () => {
+app.listen(port, '0.0.0.0', () => {
   console.log(`Servidor iniciado em http://localhost:${port}`);
 });
