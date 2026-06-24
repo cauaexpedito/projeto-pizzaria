@@ -10,8 +10,8 @@
   <header class="topbar">
     <div class="brand">Pizzaria SaaS</div>
     <nav>
-      <a href="login.html?role=cliente">Entrar como Cliente</a>
-      <a href="login.html?role=dono">Entrar como Dono</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Cadastro</a>
     </nav>
   </header>
 
@@ -21,31 +21,17 @@
         <h1>Uma plataforma completa para sua pizzaria</h1>
         <p>Cardápio online, painel de pedidos, área de login para clientes e dono da pizzaria.</p>
         <div class="buttons">
-          <a class="button" href="login.html?role=cliente">Ver cardápio</a>
-          <a class="button button-secondary" href="login.html?role=dono">Entrar como dono</a>
+          <a class="button" href="login.html">Login</a>
+          <a class="button button-secondary" href="register.html">Cadastro</a>
         </div>
       </div>
-      <img src="https://images.unsplash.com/photo-1601924582971-8e5d7d9f73b6?auto=format&fit=crop&w=900&q=80" alt="Pizzaria" />
+      <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1920&q=80" alt="Pizzaria" />
     </section>
 
     <section class="section" id="cardapio">
       <h2>Cardápio em destaque</h2>
-      <div class="grid">
-        <article class="card">
-          <h3>Margherita</h3>
-          <p>Mussarela, tomate fresco, manjericão e molho da casa.</p>
-          <span>R$ 39,90</span>
-        </article>
-        <article class="card">
-          <h3>Pepperoni</h3>
-          <p>Fatias de pepperoni crocante, queijo especial e orégano.</p>
-          <span>R$ 45,90</span>
-        </article>
-        <article class="card">
-          <h3>Vegetariana</h3>
-          <p>Abobrinha, berinjela, cebola roxa, pimentões e queijo.</p>
-          <span>R$ 42,90</span>
-        </article>
+      <div id="menuHighlights" class="grid">
+        <p>Carregando cardápio...</p>
       </div>
     </section>
 
@@ -68,5 +54,6 @@
   <footer class="footer">
     <p>Protótipo SaaS para pizzaria • criado como projeto de demonstração.</p>
   </footer>
+  <script src="app.js"></script>
 </body>
 </html>

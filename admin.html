@@ -30,11 +30,11 @@
       </article>
     </section>
 
-    <section class="section">
+    <section class="section dashboard-section">
       <div class="section-header">
         <div>
           <h1>Área do dono</h1>
-          <p>Gerencie o cardápio e visualize as vendas em tempo real.</p>
+          <p>Visualize o painel de controle e os itens já cadastrados.</p>
         </div>
       </div>
 
@@ -42,22 +42,28 @@
       <div class="admin-grid">
         <div class="admin-panel">
           <h2>Cardápio atual</h2>
-          <table id="menuTable">
-            <thead>
-              <tr>
-                <th>Produto</th>
-                <th>Descrição</th>
-                <th>Preço</th>
-                <th>Ação</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+          <div id="menuCards" class="menu-card-grid">
+            <p>Carregando cardápio...</p>
+          </div>
         </div>
+      </div>
+    </section>
 
+    <section class="section product-upload-section">
+      <div class="section-header">
+        <div>
+          <h2>Envio de produto</h2>
+          <p>Adicione novos itens ao cardápio de forma rápida e fácil.</p>
+        </div>
+      </div>
+
+      <div class="admin-grid single-column-panel">
         <div class="admin-panel">
-          <h2>Adicionar novo item</h2>
+          <h2 id="itemFormTitle">Adicionar novo item</h2>
           <form id="addItemForm">
+            <input type="hidden" id="editItemId" name="editItemId" />
+            <input type="hidden" id="currentImageUrl" name="currentImageUrl" />
+
             <label for="itemName">Nome</label>
             <input id="itemName" type="text" required />
 
@@ -67,7 +73,30 @@
             <label for="itemPrice">Preço</label>
             <input id="itemPrice" type="number" step="0.01" min="0" required />
 
-            <button type="submit" class="button">Adicionar</button>
+            <div class="form-group">
+              <label>Imagem do produto</label>
+              <p class="hint">Selecione ou arraste a imagem para enviar junto com o produto.</p>
+              <div id="imageDropzone" class="image-dropzone">
+                <input id="itemImage" type="file" accept="image/*" hidden />
+                <div class="upload-message">
+                  <span class="upload-icon">📸</span>
+                  <strong>Arraste a imagem aqui</strong>
+                  <small>PNG, JPG ou WebP — até 10 MB</small>
+                </div>
+              </div>
+
+              <div id="imagePreview" class="image-preview hidden">
+                <img src="" alt="Prévia da imagem do item" />
+                <button id="clearImageButton" type="button" class="button button-secondary">Remover imagem</button>
+              </div>
+
+              <p id="uploadImageMessage" class="message"></p>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submitItemButton" class="button">Adicionar</button>
+              <button type="button" id="cancelEditButton" class="button button-secondary hidden">Cancelar edição</button>
+            </div>
           </form>
         </div>
       </div>

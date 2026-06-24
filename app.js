@@ -77,6 +77,7 @@ const api = {
     return handleResponse(response);
   },
   async addMenuItem(name, description, price) {
+    // fallback: previous signature
     const response = await fetch('/api/menu', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -116,6 +117,12 @@ function updateLoginUI(role) {
   const pageTitle = document.getElementById('pageTitle');
   const pageDescription = document.getElementById('pageDescription');
   const loginHint = document.getElementById('loginHint');
+  const authContent = document.querySelector('.auth-content');
+  const visualRoleBadge = document.getElementById('visualRoleBadge');
+  const visualTitle = document.getElementById('visualCardTitle');
+  const visualSubtitle = document.getElementById('visualCardSubtitle');
+  const roleButtons = document.querySelectorAll('.role-button');
+  const hiddenRoleInput = document.getElementById('role');
 
   pageTitle.textContent = role === 'dono' ? 'Login do Dono' : 'Login do Cliente';
   pageDescription.textContent = role === 'dono'
@@ -124,6 +131,35 @@ function updateLoginUI(role) {
   loginHint.textContent = role === 'dono'
     ? 'Use dono@pizzaria.com / donopizza ou registre seu próprio e-mail caso não exista um dono.'
     : 'Use seu próprio e-mail para se cadastrar e fazer login como cliente.';
+
+  if (authContent) {
+    authContent.classList.toggle('role-dono', role === 'dono');
+    authContent.classList.toggle('role-cliente', role === 'cliente');
+  }
+
+  roleButtons.forEach((button) => {
+    const isActive = button.dataset.role === role;
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-pressed', isActive.toString());
+  });
+
+  if (hiddenRoleInput) {
+    hiddenRoleInput.value = role;
+  }
+
+  if (visualRoleBadge) {
+    visualRoleBadge.textContent = role === 'dono' ? 'Dono' : 'Cliente';
+  }
+
+  if (visualTitle && visualSubtitle) {
+    if (role === 'dono') {
+      visualTitle.textContent = 'Painel do dono pronto para gerenciar';
+      visualSubtitle.textContent = 'Use a plataforma para editar cardápio, visualizar pedidos e ações estratégicas.';
+    } else {
+      visualTitle.textContent = 'Faça pedidos com agilidade';
+      visualSubtitle.textContent = 'Encontre sua pizza, use ofertas exclusivas e realize pedidos sem complicação.';
+    }
+  }
 }
 
 async function setupLoginPage() {
@@ -139,14 +175,22 @@ async function setupLoginPage() {
 
   const urlParams = new URLSearchParams(window.location.search);
   const roleParam = urlParams.get('role') || 'cliente';
-  const roleInputs = document.querySelectorAll('input[name="role"]');
-  roleInputs.forEach((input) => {
-    if (input.value === roleParam) {
-      input.checked = true;
-    }
-    input.addEventListener('change', () => updateLoginUI(input.value));
+  const roleButtons = document.querySelectorAll('.role-button');
+  const roleInput = document.getElementById('role');
+
+  roleButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const selectedRole = button.dataset.role;
+      if (roleInput) {
+        roleInput.value = selectedRole;
+      }
+      updateLoginUI(selectedRole);
+    });
   });
 
+  if (roleInput) {
+    roleInput.value = roleParam;
+  }
   updateLoginUI(roleParam);
 
   const form = document.getElementById('loginForm');
@@ -158,7 +202,7 @@ async function setupLoginPage() {
 
     const email = form.email.value.trim().toLowerCase();
     const password = form.password.value.trim();
-    const role = form.role.value;
+    const role = form.role.value || document.getElementById('role')?.value;
 
     try {
       const result = await api.login(email, password, role);
@@ -286,8 +330,12 @@ async function setupDashboardPage() {
     const menuResult = await api.getMenu();
     menuGrid.innerHTML = menuResult.menu
       .map((item) => {
+        const imageBlock = item.image_url
+          ? `<div class="card-image"><img src="${item.image_url}" alt="${item.name}" /></div>`
+          : '';
         return `
           <article class="card">
+            ${imageBlock}
             <h3>${item.name}</h3>
             <p>${item.description}</p>
             <div class="card-footer">
@@ -326,13 +374,121 @@ async function setupAdminPage() {
   if (!session) return;
 
   document.getElementById('logoutButton').addEventListener('click', logout);
-  const menuTableBody = document.querySelector('#menuTable tbody');
+  const menuCards = document.getElementById('menuCards');
   const menuCount = document.getElementById('menuCount');
   const totalOrders = document.getElementById('totalOrders');
   const totalRevenue = document.getElementById('totalRevenue');
   const recentOrders = document.getElementById('recentOrders');
   const addItemForm = document.getElementById('addItemForm');
+  const editItemIdInput = document.getElementById('editItemId');
+  const currentImageUrlInput = document.getElementById('currentImageUrl');
+  const itemFormTitle = document.getElementById('itemFormTitle');
+  const submitItemButton = document.getElementById('submitItemButton');
+  const cancelEditButton = document.getElementById('cancelEditButton');
+  const imageDropzone = document.getElementById('imageDropzone');
+  const itemImageInput = document.getElementById('itemImage');
+  const imagePreview = document.getElementById('imagePreview');
+  const imagePreviewImg = imagePreview.querySelector('img');
+  const clearImageButton = document.getElementById('clearImageButton');
+  const uploadImageMessage = document.getElementById('uploadImageMessage');
   const message = document.getElementById('pageMessage');
+  let selectedImageFile = null;
+
+  function updateImagePreview(file) {
+    if (!file) {
+      imagePreview.classList.add('hidden');
+      uploadImageMessage.textContent = '';
+      selectedImageFile = null;
+      return;
+    }
+
+    selectedImageFile = file;
+    const previewURL = URL.createObjectURL(file);
+    imagePreviewImg.src = previewURL;
+    imagePreviewImg.alt = `Prévia de ${file.name}`;
+    imagePreview.classList.remove('hidden');
+    uploadImageMessage.textContent = `Imagem pronta: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+  }
+
+  function clearImageSelection() {
+    itemImageInput.value = '';
+    updateImagePreview(null);
+  }
+
+  function handleImageFile(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      uploadImageMessage.textContent = 'Por favor selecione um arquivo de imagem válido.';
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      uploadImageMessage.textContent = 'A imagem deve ter no máximo 10 MB.';
+      return;
+    }
+    updateImagePreview(file);
+  }
+
+  function enterEditMode(item) {
+    editItemIdInput.value = item.id;
+    currentImageUrlInput.value = item.image_url || '';
+    document.getElementById('itemName').value = item.name;
+    document.getElementById('itemDescription').value = item.description;
+    document.getElementById('itemPrice').value = item.price;
+    selectedImageFile = null;
+    if (item.image_url) {
+      imagePreviewImg.src = item.image_url;
+      imagePreviewImg.alt = `Prévia de ${item.name}`;
+      imagePreview.classList.remove('hidden');
+      uploadImageMessage.textContent = 'Imagem atual do produto.';
+    } else {
+      imagePreview.classList.add('hidden');
+      uploadImageMessage.textContent = '';
+    }
+    itemFormTitle.textContent = 'Editar item';
+    submitItemButton.textContent = 'Salvar alterações';
+    cancelEditButton.classList.remove('hidden');
+
+    const formSection = document.getElementById('itemName');
+    if (formSection) {
+      formSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      formSection.focus();
+    }
+  }
+
+  function resetItemForm() {
+    editItemIdInput.value = '';
+    currentImageUrlInput.value = '';
+    addItemForm.reset();
+    selectedImageFile = null;
+    imagePreview.classList.add('hidden');
+    uploadImageMessage.textContent = '';
+    itemFormTitle.textContent = 'Adicionar novo item';
+    submitItemButton.textContent = 'Adicionar';
+    cancelEditButton.classList.add('hidden');
+  }
+
+  imageDropzone.addEventListener('click', () => itemImageInput.click());
+  imageDropzone.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    imageDropzone.classList.add('dragover');
+  });
+  imageDropzone.addEventListener('dragleave', () => {
+    imageDropzone.classList.remove('dragover');
+  });
+  imageDropzone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    imageDropzone.classList.remove('dragover');
+    const file = event.dataTransfer.files[0];
+    handleImageFile(file);
+  });
+
+  itemImageInput.addEventListener('change', () => {
+    handleImageFile(itemImageInput.files[0]);
+  });
+
+  clearImageButton.addEventListener('click', clearImageSelection);
+
+  cancelEditButton.addEventListener('click', resetItemForm);
 
   async function loadAdminData() {
     try {
@@ -342,20 +498,42 @@ async function setupAdminPage() {
         api.getStats()
       ]);
 
-      menuTableBody.innerHTML = menuResult.menu
+      menuCards.innerHTML = menuResult.menu
         .map((item) => {
+          const thumb = item.image_url
+            ? `<div class="menu-item-thumb"><img src="${item.image_url}" alt="${item.name}" /></div>`
+            : `<div class="menu-item-thumb menu-item-thumb-empty">Sem imagem</div>`;
           return `
-            <tr>
-              <td>${item.name}</td>
-              <td>${item.description}</td>
-              <td>${formatPrice(item.price)}</td>
-              <td><button data-delete="${item.id}">Excluir</button></td>
-            </tr>
+            <article class="menu-item-card">
+              ${thumb}
+              <div class="menu-item-details">
+                <div>
+                  <strong>${item.name}</strong>
+                  <p>${item.description}</p>
+                </div>
+                <div class="menu-item-meta">
+                  <span>${formatPrice(item.price)}</span>
+                  <div class="menu-item-actions">
+                    <button type="button" class="button button-secondary" data-edit="${item.id}">Editar</button>
+                    <button type="button" class="button button-secondary" data-delete="${item.id}">Excluir</button>
+                  </div>
+                </div>
+              </div>
+            </article>
           `;
         })
         .join('');
 
-      menuTableBody.querySelectorAll('[data-delete]').forEach((button) => {
+      menuCards.querySelectorAll('[data-edit]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const itemId = Number(button.dataset.edit);
+          const item = menuResult.menu.find((entry) => entry.id === itemId);
+          if (!item) return;
+          enterEditMode(item);
+        });
+      });
+
+      menuCards.querySelectorAll('[data-delete]').forEach((button) => {
         button.addEventListener('click', async () => {
           try {
             await api.deleteMenuItem(Number(button.dataset.delete));
@@ -390,7 +568,7 @@ async function setupAdminPage() {
           .join('');
       }
     } catch (error) {
-      menuTableBody.innerHTML = '<tr><td colspan="4">Erro ao carregar dados.</td></tr>';
+      menuCards.innerHTML = '<p>Erro ao carregar cardápio.</p>';
       recentOrders.innerHTML = '<p>Falha ao carregar pedidos.</p>';
     }
   }
@@ -402,10 +580,30 @@ async function setupAdminPage() {
     const name = document.getElementById('itemName').value.trim();
     const description = document.getElementById('itemDescription').value.trim();
     const price = Number(document.getElementById('itemPrice').value);
+    const editItemId = editItemIdInput.value;
+    const currentImageUrl = currentImageUrlInput.value;
 
     try {
-      await api.addMenuItem(name, description, price);
-      addItemForm.reset();
+      const formData = new FormData();
+      formData.append('name', name);
+      formData.append('description', description);
+      formData.append('price', String(price));
+      formData.append('currentImageUrl', currentImageUrl);
+      if (selectedImageFile) {
+        formData.append('image', selectedImageFile, selectedImageFile.name);
+      }
+
+      const method = editItemId ? 'PUT' : 'POST';
+      const url = editItemId ? `/api/menu/${editItemId}` : '/api/menu';
+
+      const response = await fetch(url, {
+        method,
+        credentials: 'same-origin',
+        body: formData
+      });
+      await handleResponse(response);
+
+      resetItemForm();
       await loadAdminData();
     } catch (error) {
       message.style.color = '#d93735';
@@ -429,6 +627,37 @@ const page = window.location.pathname.split('/').pop();
 if (page === 'login.html') {
   setupLoginPage();
 }
+async function setupIndexPage() {
+  const menuHighlights = document.getElementById('menuHighlights');
+  if (!menuHighlights) return;
+
+  try {
+    const menuResult = await api.getMenu();
+    if (!menuResult.menu || menuResult.menu.length === 0) {
+      menuHighlights.innerHTML = '<p>Não há itens no cardápio no momento.</p>';
+      return;
+    }
+
+    menuHighlights.innerHTML = menuResult.menu
+      .map((item) => {
+        const imageBlock = item.image_url
+          ? `<div class="card-image"><img src="${item.image_url}" alt="${item.name}" /></div>`
+          : '';
+        return `
+          <article class="card">
+            ${imageBlock}
+            <h3>${item.name}</h3>
+            <p>${item.description}</p>
+            <span>${formatPrice(item.price)}</span>
+          </article>
+        `;
+      })
+      .join('');
+  } catch (error) {
+    menuHighlights.innerHTML = '<p>Erro ao carregar cardápio.</p>';
+  }
+}
+
 if (page === 'register.html') {
   setupRegisterPage();
 }
@@ -437,4 +666,7 @@ if (page === 'dashboard.html') {
 }
 if (page === 'admin.html') {
   setupAdminPage();
+}
+if (page === 'index.html' || page === '') {
+  setupIndexPage();
 }

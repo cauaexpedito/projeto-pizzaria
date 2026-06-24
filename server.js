@@ -1,6 +1,9 @@
 const express = require('express');
 const session = require('express-session');
+const SessionFileStore = require('session-file-store')(session);
 const path = require('path');
+const fs = require('fs');
+const multer = require('multer');
 const sqlite3 = require('sqlite3').verbose();
 
 const app = express();
@@ -65,8 +68,20 @@ async function initDb() {
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     description TEXT,
-    price REAL NOT NULL
+    price REAL NOT NULL,
+    image_url TEXT
   )`);
+
+  // ensure image_url column exists if older DB schema is present
+  try {
+    const cols = await allAsync("PRAGMA table_info('menu')");
+    const hasImage = cols.some((c) => c && c.name === 'image_url');
+    if (!hasImage) {
+      await runAsync('ALTER TABLE menu ADD COLUMN image_url TEXT');
+    }
+  } catch (err) {
+    // ignore if alter table fails for any reason
+  }
 
   await runAsync(`CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -116,6 +131,24 @@ initDb().catch((error) => {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// prepare uploads folder and multer
+const uploadsDir = path.join(__dirname, 'uploads');
+try {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+} catch (err) {
+  console.warn('Não foi possível criar pasta de uploads:', err.message);
+}
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, uploadsDir),
+  filename: (req, file, cb) => {
+    const safe = Date.now() + '-' + file.originalname.replace(/[^a-zA-Z0-9.-_]/g, '_');
+    cb(null, safe);
+  }
+});
+
+const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
+
 app.use((req, res, next) => {
   console.log(`${req.method} ${req.url}`);
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -131,11 +164,23 @@ app.options('*', (req, res) => {
 app.use(
   session({
     secret: 'pizzaria-saas-secret',
+    store: new SessionFileStore({ path: path.join(__dirname, 'sessions'), retries: 1 }),
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 24 * 60 * 60 * 1000 }
+    rolling: true,
+    cookie: { maxAge: 30 * 24 * 60 * 60 * 1000 }
   })
 );
+
+// Root redirect: envia o usuário para a página correta sem precisar digitar outra rota
+app.get('/', (req, res) => {
+  if (req.session && req.session.user) {
+    const role = req.session.user.role;
+    if (role === 'dono') return res.redirect('/admin.html');
+    if (role === 'cliente') return res.redirect('/dashboard.html');
+  }
+  return res.redirect('/index.html');
+});
 
 function requireAuth(req, res, next) {
   if (!req.session.user) {
@@ -295,17 +340,57 @@ app.post('/api/checkout', requireRole('cliente'), async (req, res) => {
   }
 });
 
-app.post('/api/menu', requireRole('dono'), async (req, res) => {
+app.post('/api/menu', requireRole('dono'), upload.single('image'), async (req, res) => {
   try {
     const { name, description, price } = req.body;
-    if (!name || !description || typeof price !== 'number' || price <= 0) {
+    const parsedPrice = Number(price);
+    if (!name || !description || Number.isNaN(parsedPrice) || parsedPrice <= 0) {
       return res.status(400).json({ error: 'Nome, descrição e preço válidos são obrigatórios.' });
     }
-    const result = await runAsync('INSERT INTO menu (name, description, price) VALUES (?, ?, ?)', [name.trim(), description.trim(), price]);
-    return res.json({ success: true, item: { id: result.lastID, name: name.trim(), description: description.trim(), price } });
+
+    let imageUrl = null;
+    if (req.file && req.file.filename) {
+      // serve via static root; store relative path
+      imageUrl = '/uploads/' + req.file.filename;
+    }
+
+    const result = await runAsync('INSERT INTO menu (name, description, price, image_url) VALUES (?, ?, ?, ?)', [name.trim(), description.trim(), parsedPrice, imageUrl]);
+    return res.json({ success: true, item: { id: result.lastID, name: name.trim(), description: description.trim(), price: parsedPrice, image_url: imageUrl } });
   } catch (error) {
     console.error('Erro em /api/menu POST:', error);
     return res.status(500).json({ error: 'Erro ao adicionar item.' });
+  }
+});
+
+app.put('/api/menu/:id', requireRole('dono'), upload.single('image'), async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const { name, description, price, currentImageUrl } = req.body;
+    const parsedPrice = Number(price);
+    if (!name || !description || Number.isNaN(parsedPrice) || parsedPrice <= 0) {
+      return res.status(400).json({ error: 'Nome, descrição e preço válidos são obrigatórios.' });
+    }
+
+    const existingItem = await getAsync('SELECT * FROM menu WHERE id = ?', [id]);
+    if (!existingItem) {
+      return res.status(404).json({ error: 'Item não encontrado.' });
+    }
+
+    let imageUrl = existingItem.image_url || null;
+    if (req.file && req.file.filename) {
+      imageUrl = '/uploads/' + req.file.filename;
+    } else if (currentImageUrl && currentImageUrl.trim() !== '') {
+      imageUrl = currentImageUrl.trim();
+    }
+
+    await runAsync('UPDATE menu SET name = ?, description = ?, price = ?, image_url = ? WHERE id = ?', [
+      name.trim(), description.trim(), parsedPrice, imageUrl, id
+    ]);
+
+    return res.json({ success: true, item: { id, name: name.trim(), description: description.trim(), price: parsedPrice, image_url: imageUrl } });
+  } catch (error) {
+    console.error('Erro em /api/menu PUT:', error);
+    return res.status(500).json({ error: 'Erro ao atualizar item.' });
   }
 });
 
