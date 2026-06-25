@@ -267,6 +267,7 @@ async function setupDashboardPage() {
               <strong>${item.name}</strong>
               <p>${item.quantity} x ${formatPrice(item.price)}</p>
             </div>
+            <input id="Endereço" type="text" placeholder="Coloque seu endereço:" required>
             <button data-remove="${item.id}">Remover</button>
           </div>
         `;

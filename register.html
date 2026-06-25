@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Registrar - Pizzaria SaaS</title>
+  <title>Registrar - Churrascaria Paulista</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <header class="topbar">
-    <div class="brand">Pizzaria SaaS</div>
+    <div class="brand">Churrascaria Paulista</div>
     <nav>
       <a href="index.html">Home</a>
       <a href="login.html">Entrar</a>
@@ -16,33 +18,42 @@
   </header>
 
   <main class="auth-page">
-    <section class="auth-box">
-      <h1>Criar conta</h1>
-      <p>Use seu próprio e-mail para fazer login e acessar o sistema.</p>
+    <div class="auth-decorations" aria-hidden="true">
+      <div class="decor-pizza decor-pizza-1"></div>
+      <div class="decor-pizza decor-pizza-2"></div>
+      <div class="decor-pizza decor-pizza-3"></div>
+    </div>
 
-      <form id="registerForm">
-        <label for="name">Nome</label>
-        <input id="name" name="name" type="text" placeholder="Seu nome" required />
+    <div class="auth-content">
+      <section class="auth-box">
+        <div class="auth-panel">
+          <div class="auth-intro">
+            <span class="eyebrow">Novo cadastro</span>
+            <h1>Criar conta</h1>
+            <p>Use seu próprio e-mail para acessar o sistema como cliente ou dono.</p>
+          </div>
 
-        <label for="email">E-mail</label>
-        <input id="email" name="email" type="email" placeholder="seu@email.com" required />
+          <form id="registerForm">
+            <label for="name">Nome</label>
+            <input id="name" name="name" type="text" placeholder="Seu nome" required />
 
-        <label for="password">Senha</label>
-        <input id="password" name="password" type="password" placeholder="Crie uma senha" required />
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" placeholder="seu@email.com" required />
 
-        <fieldset class="role-fieldset">
-          <legend>Tipo de conta</legend>
-          <label><input type="radio" name="role" value="cliente" checked /> Cliente</label>
-          <label><input type="radio" name="role" value="dono" /> Dono</label>
-        </fieldset>
+            <label for="password">Senha</label>
+            <input id="password" name="password" type="password" placeholder="Crie uma senha" required minlength="8" />
+            <input type="hidden" name="role" value="cliente" />
 
-        <button type="submit" class="button">Registrar</button>
-        <p id="registerMessage" class="message"></p>
-        <p class="hint">Já tem conta? <a href="login.html">Faça login</a>.</p>
-      </form>
-    </section>
+            <button type="submit" class="button submit-button">Registrar</button>
+            <p id="registerMessage" class="message"></p>
+            <p class="hint secondary">Já tem conta? <a href="login.html">Faça login</a>.</p>
+          </form>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script src="app.js"></script>
 </body>
+
 </html>
